@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# lecturer's assignment file (not ours to redistribute)
+Chủ đề bài tập lớn.pptx
+
+# raw downloads (re-created by code/fetch_data.py)
+data/raw/
+
+# submission archive
+*.zip
