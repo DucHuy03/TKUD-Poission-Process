@@ -37,7 +37,7 @@ code/
   tests/test_against_scipy.py   27 kiểm tra: đối chiếu với scipy và với lý thuyết
 data/                  Dữ liệu đã chuẩn bị (xem phần Nguồn dữ liệu)
 figures/               Tất cả hình do code sinh ra
-slides/                Poisson_Process.pptx (24 slide, có ghi chú lời thoại) + build_slides.py
+slides/                Poisson_Process.pptx (25 slide theo template HUST, có ghi chú lời thoại) + build_slides.py
 ```
 
 ## Cách chạy
@@ -49,8 +49,11 @@ pip install -r requirements.txt
 python code/fetch_data.py      # chỉ cần nếu thư mục data/ trống (cần internet)
 python code/run_all.py         # test + toàn bộ hình + 3 ứng dụng
 python code/demo_live.py       # demo tương tác (mở cửa sổ matplotlib)
-python slides/build_slides.py  # dựng lại slide từ các hình
+python slides/build_slides.py  # dựng lại slide từ các hình (cần file template, xem dưới)
 ```
+
+`build_slides.py` dựng slide trên template HUST của giảng viên (`Chủ đề bài tập lớn.pptx`, đặt ở thư mục gốc).
+File template này **không** được đưa vào repo.
 
 ## Kết quả chính
 

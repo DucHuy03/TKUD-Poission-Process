@@ -3,6 +3,7 @@
     python slides/build_slides.py
 Figures must exist (python code/run_all.py).
 """
+import copy
 import os
 import re
 
@@ -16,29 +17,36 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches, Pt
+from pptx.enum.shapes import PP_PLACEHOLDER
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FIG = os.path.join(ROOT, "figures")
 OUT = os.path.join(HERE, "Poisson_Process.pptx")
+# Lecturer's HUST template (kept out of git; must sit in the project root)
+TEMPLATE = os.path.join(ROOT, "Chủ đề bài tập lớn.pptx")
 
-# ---------------------------------------------------------------- theme
-DARK = RGBColor(0x0E, 0x2A, 0x38)     # deep navy-teal (title / closing slides)
-TEAL = RGBColor(0x1F, 0x6F, 0x8B)     # primary (matches figures)
-CORAL = RGBColor(0xE4, 0x57, 0x2E)    # accent (theory curves in figures)
-SAGE = RGBColor(0x99, 0xB8, 0x98)
-TINT = RGBColor(0xEE, 0xF4, 0xF7)     # card background
-TINT2 = RGBColor(0xFD, 0xEE, 0xE9)    # coral tint
-INK = RGBColor(0x1B, 0x2A, 0x33)
-MUTED = RGBColor(0x5B, 0x6B, 0x73)
+# ---------------------------------------------------------------- theme (from the HUST template)
+RED = RGBColor(0xC0, 0x00, 0x00)      # template accent red
+BLUE = RGBColor(0x2F, 0x55, 0x97)     # dark blue (simulation/data in figures)
+HDR = RGBColor(0x44, 0x72, 0xC4)      # template table header blue
+TINT = RGBColor(0xE9, 0xEB, 0xF5)     # template table row tint
+TINT2 = RGBColor(0xFB, 0xE5, 0xE5)    # light red tint
+INK = RGBColor(0x1F, 0x1F, 0x1F)
+MUTED = RGBColor(0x59, 0x59, 0x59)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-HEAD, BODY, MONO = "Cambria", "Calibri", "Courier New"
+TEAL, CORAL = BLUE, RED               # names used by the slide code below
+HEAD, BODY, MONO = "Calibri", "Calibri", "Courier New"
 W, H = 13.333, 7.5
+OFF = [0.0]                           # vertical offset: content slides start under the red title band
 
-prs = Presentation()
-prs.slide_width, prs.slide_height = Inches(W), Inches(H)
-BLANK = prs.slide_layouts[6]
-TOTAL = [0]
+prs = Presentation(TEMPLATE)
+LAYOUT_CONTENT = next(l for l in prs.slide_layouts if l.name == "Section Header")   # red title band + footer
+TOTAL = [2]                           # template keeps cover (1) and title slide (2)
+
+
+def Y(y):
+    return Inches(y + OFF[0])
 
 
 # ---------------------------------------------------------------- helpers
@@ -77,7 +85,7 @@ def bullet(par, char="•", indent=0.28):
 def textbox(slide, x, y, w, h, lines, size=16, color=INK, font=BODY, align=PP_ALIGN.LEFT,
             anchor=MSO_ANCHOR.TOP, bullets=False, space=6, bold=False, italic=False, name=None):
     """lines: str or list of str.  A line starting with '- ' becomes a bullet."""
-    tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tb = slide.shapes.add_textbox(Inches(x), Y(y), Inches(w), Inches(h))
     if name:
         tb.name = name
     tf = tb.text_frame
@@ -98,7 +106,7 @@ def textbox(slide, x, y, w, h, lines, size=16, color=INK, font=BODY, align=PP_AL
 
 
 def rect(slide, x, y, w, h, fill=TINT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, line=None, radius=0.06, name=None):
-    s = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+    s = slide.shapes.add_shape(shape, Inches(x), Y(y), Inches(w), Inches(h))
     s.fill.solid()
     s.fill.fore_color.rgb = fill
     if line is None:
@@ -114,8 +122,8 @@ def rect(slide, x, y, w, h, fill=TINT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, line=N
     return s
 
 
-def badge(slide, x, y, d, label, fill=TEAL, size=14, color=WHITE):
-    c = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x), Inches(y), Inches(d), Inches(d))
+def badge(slide, x, y, d, label, fill=BLUE, size=14, color=WHITE):
+    c = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x), Y(y), Inches(d), Inches(d))
     c.fill.solid(); c.fill.fore_color.rgb = fill
     c.line.fill.background(); c.shadow.inherit = False
     tf = c.text_frame
@@ -126,7 +134,7 @@ def badge(slide, x, y, d, label, fill=TEAL, size=14, color=WHITE):
     return c
 
 
-def card(slide, x, y, w, h, title, body, badge_text=None, fill=TINT, size=14, title_size=17, accent=TEAL):
+def card(slide, x, y, w, h, title, body, badge_text=None, fill=TINT, size=14, title_size=17, accent=BLUE):
     rect(slide, x, y, w, h, fill)
     tx = x + 0.25
     if badge_text:
@@ -145,19 +153,19 @@ def picture(slide, path, x, y, w, h, align="center"):
     pw, ph = iw * s, ih * s
     px = x + (w - pw) / 2 if align == "center" else x
     py = y + (h - ph) / 2
-    pic = slide.shapes.add_picture(full, Inches(px), Inches(py), Inches(pw), Inches(ph))
+    pic = slide.shapes.add_picture(full, Inches(px), Y(py), Inches(pw), Inches(ph))
     pic.name = os.path.basename(path)
     return pic
 
 
-def stat(slide, x, y, w, value, label, color=TEAL, vsize=36, lsize=13):
+def stat(slide, x, y, w, value, label, color=BLUE, vsize=36, lsize=13):
     textbox(slide, x, y, w, 0.75, value, vsize, color, HEAD, bold=True)
     textbox(slide, x, y + 0.72, w, 0.8, label, lsize, MUTED)
 
 
-def table(slide, x, y, w, rows, col_w, size=12, header_fill=TEAL, highlight=None, row_h=0.42):
+def table(slide, x, y, w, rows, col_w, size=12, header_fill=HDR, highlight=None, row_h=0.42):
     nr, nc = len(rows), len(rows[0])
-    gt = slide.shapes.add_table(nr, nc, Inches(x), Inches(y), Inches(w), Inches(row_h * nr))
+    gt = slide.shapes.add_table(nr, nc, Inches(x), Y(y), Inches(w), Inches(row_h * nr))
     t = gt.table
     for j, cw in enumerate(col_w):
         t.columns[j].width = Inches(cw)
@@ -183,35 +191,45 @@ def table(slide, x, y, w, rows, col_w, size=12, header_fill=TEAL, highlight=None
 
 
 def new_slide(title=None, section=None, dark=False, notes=""):
-    s = prs.slides.add_slide(BLANK)
+    """Content slide on the template's red-title-band layout (section label is not shown)."""
+    s = prs.slides.add_slide(LAYOUT_CONTENT)
     TOTAL[0] += 1
-    bg = s.background.fill
-    bg.solid()
-    bg.fore_color.rgb = DARK if dark else WHITE
-    if section:
-        textbox(s, 0.6, 0.28, 9, 0.35, section, 12, CORAL, BODY, bold=True)
+    OFF[0] = -0.5
+    for ph in list(s.placeholders):                       # keep only the title placeholder
+        if ph.placeholder_format.idx != 0:
+            ph._element.getparent().remove(ph._element)
     if title:
-        textbox(s, 0.6, 0.55, 12.1, 0.8, title, 30, INK, HEAD, bold=True, anchor=MSO_ANCHOR.MIDDLE, name="Title")
-    if not dark:
-        textbox(s, 0.6, 7.05, 6, 0.3, "Quá trình Poisson · Thống kê ứng dụng", 10, MUTED)
-        textbox(s, 11.7, 7.05, 1.0, 0.3, str(TOTAL[0]), 10, MUTED, align=PP_ALIGN.RIGHT)
+        s.shapes.title.text = title
+    for ph in LAYOUT_CONTENT.placeholders:                # slide number like the template
+        if ph.placeholder_format.type == PP_PLACEHOLDER.SLIDE_NUMBER:
+            s.shapes._spTree.append(copy.deepcopy(ph._element))
     if notes:
         s.notes_slide.notes_text_frame.text = notes
     return s
 
 
-# ================================================================ slides
-# 1 ------------------------------------------------------------- title
-s = new_slide(dark=True, notes="Giới thiệu đề tài: quá trình Poisson, đề số 4 phần Stochastic Process. "
-              "Bài gồm lý thuyết, so sánh với các quá trình khác, code Python tự cài đặt và 3 ứng dụng trên dữ liệu thật.")
-textbox(s, 0.9, 1.5, 11.5, 1.2, "Quá trình Poisson", 54, WHITE, HEAD, bold=True)
-textbox(s, 0.9, 2.65, 11.5, 0.6, "Poisson Process", 26, SAGE, HEAD, italic=True)
-textbox(s, 0.9, 3.5, 11.5, 0.6, "Lý thuyết · Mô phỏng tự cài đặt bằng Python · 3 ứng dụng trên dữ liệu thật", 20, WHITE)
-for i, (b, lab) in enumerate((("α", "Hạt phóng xạ"), ("M7", "Động đất lớn"), ("SSH", "Tấn công mạng"))):
-    badge(s, 0.9 + i * 3.1, 4.7, 0.8, b, CORAL if i == 2 else TEAL, 16)
-    textbox(s, 1.8 + i * 3.1, 4.85, 2.2, 0.5, lab, 17, WHITE)
-textbox(s, 0.9, 5.85, 11.5, 0.5, "Nhóm 10", 20, WHITE, HEAD, bold=True)
-textbox(s, 0.9, 6.35, 11.5, 0.5, "Thống kê ứng dụng — Bài tập lớn · 12/2026", 14, SAGE)
+# ================================================================ template slides
+# remove the lecturer's 3 topic-list slides (3, 4, 5); keep cover (1), title (2), thank-you (6)
+sld_ids = prs.slides._sldIdLst
+for el in list(sld_ids)[2:5]:
+    prs.part.drop_rel(el.rId)
+    sld_ids.remove(el)
+THANKS = prs.slides[2]
+
+# 2 ------------------------------------------------------------- title slide (template slide 2)
+s = prs.slides[1]
+for sh in s.shapes:
+    if sh.has_text_frame and "Presentation Assignment" in sh.text_frame.text:
+        sh.text_frame.paragraphs[0].runs[0].text = "Quá trình Poisson"
+        for r in sh.text_frame.paragraphs[0].runs[1:]:
+            r.text = ""
+s.notes_slide.notes_text_frame.text = ("Giới thiệu đề tài: quá trình Poisson, đề số 4 phần Stochastic Process. Bài gồm lý thuyết, "
+                                       "so sánh với các quá trình khác, code Python tự cài đặt và 3 ứng dụng trên dữ liệu thật.")
+textbox(s, 0.42, 3.35, 8.4, 0.55, "Poisson Process", 26, MUTED, HEAD, italic=True)
+textbox(s, 0.42, 4.0, 8.4, 0.9, "Lý thuyết · Mô phỏng tự cài đặt bằng Python · 3 ứng dụng trên dữ liệu thật:"
+        " hạt phóng xạ, động đất lớn, tấn công SSH", 18, INK)
+textbox(s, 0.42, 5.05, 8.4, 0.5, "Nhóm 10", 22, RED, HEAD, bold=True)
+textbox(s, 0.42, 5.55, 8.4, 0.45, "Thống kê ứng dụng — Bài tập lớn · 12/2026", 16, MUTED)
 
 # 2 ------------------------------------------------------------- problem
 s = new_slide("Bài toán: đếm sự kiện ngẫu nhiên theo thời gian",
@@ -391,7 +409,7 @@ textbox(s, 0.6, 2.75, 5.7, 3.9, [
 cd = CategoryChartData()
 cd.categories = ["C. Bernoulli", "A. vòng lặp", "B. Uniform", "A. vectơ hóa"]
 cd.add_series("ms / quỹ đạo", (11.5, 9.66, 0.91, 0.13))
-gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(6.7), Inches(1.5), Inches(6.0), Inches(5.2), cd)
+gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(6.7), Y(1.5), Inches(6.0), Inches(5.2), cd)
 ch = gf.chart
 ch.has_title = True
 ch.chart_title.text_frame.text = "Thời gian mô phỏng 1 quỹ đạo (ms), λ = 50, T = 100"
@@ -567,10 +585,28 @@ textbox(s, 0.6, 1.5, 12.1, 5.4, [
     14, INK, space=8)
 
 # 24 ------------------------------------------------------------ thanks
-s = new_slide(dark=True, notes="Cảm ơn và mời đặt câu hỏi.")
-textbox(s, 0.9, 2.3, 11.5, 1.2, "Cảm ơn thầy/cô và các bạn đã lắng nghe!", 44, WHITE, HEAD, bold=True)
-textbox(s, 0.9, 3.7, 11.5, 0.7, "Hỏi & đáp", 26, SAGE, HEAD, italic=True)
-textbox(s, 0.9, 5.6, 11.5, 0.5, "github.com/DucHuy03/TKUD-Poission-Process", 16, WHITE)
+# reuse the template's THANK YOU slide and move it to the end
+OFF[0] = 0.0
+s = THANKS
+for sh in s.shapes:
+    if sh.has_text_frame and "THANK YOU" in sh.text_frame.text:
+        sh.text_frame.paragraphs[0].runs[0].text = "XIN CẢM ƠN!"
+        for r in sh.text_frame.paragraphs[0].runs[1:]:
+            r.text = ""
+textbox(s, 6.13, 4.3, 5.93, 0.6, "Hỏi & đáp", 26, MUTED, HEAD, italic=True, align=PP_ALIGN.CENTER)
+textbox(s, 6.13, 5.0, 5.93, 0.5, "github.com/DucHuy03/TKUD-Poission-Process", 15, MUTED, align=PP_ALIGN.CENTER)
+s.notes_slide.notes_text_frame.text = "Cảm ơn thầy cô và các bạn, mời đặt câu hỏi."
+el = next(e for e in sld_ids if prs.part.related_part(e.rId) is s.part)
+sld_ids.remove(el)
+sld_ids.append(el)
+
+# give every slide (and notes) part a unique sequential name: deleting template slides
+# makes python-pptx hand out names that collide with the kept thank-you slide
+from pptx.opc.packuri import PackURI  # noqa: E402
+for i, sl in enumerate(prs.slides, 1):
+    sl.part.partname = PackURI(f"/ppt/slides/slide{i}.xml")
+    if sl.has_notes_slide:
+        sl.notes_slide.part.partname = PackURI(f"/ppt/notesSlides/notesSlide{i}.xml")
 
 prs.save(OUT)
 print("saved", OUT, "-", len(prs.slides), "slides")

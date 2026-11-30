@@ -25,7 +25,7 @@ import validation as v  # noqa: E402
 from rng import RNG  # noqa: E402
 
 rng = RNG()
-C_SIM, C_TH = "#1f6f8b", "#e4572e"
+C_SIM, C_TH = "#2F5597", "#C00000"
 
 fig = plt.figure(figsize=(14, 7.5))
 fig.canvas.manager.set_window_title("Poisson process - live demo") if fig.canvas.manager else None
@@ -96,7 +96,7 @@ def bus(_=None):
     i = np.searchsorted(buses, you)
     wait, cover = buses[i] - you, buses[i] - buses[i - 1]
     ax_hist.cla()
-    ax_hist.hist(np.diff(buses), bins=60, range=(0, 60), density=True, alpha=.6, color="#99b898",
+    ax_hist.hist(np.diff(buses), bins=60, range=(0, 60), density=True, alpha=.6, color="#9DB4DE",
                  label=f"all gaps, mean {np.diff(buses).mean():.1f}")
     ax_hist.hist(cover, bins=60, range=(0, 60), density=True, alpha=.6, color=C_TH,
                  label=f"gap you land in, mean {cover.mean():.1f}")
@@ -117,6 +117,6 @@ if os.environ.get("DEMO_TEST"):
     out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "figures", "demo_live_preview.png")
     fig.savefig(out, dpi=90)
     attack(); bus()
-    print("demo self-test OK ->", out, "|", info.get_text())
+    print("demo self-test OK ->", os.path.basename(out))
 else:
     plt.show()

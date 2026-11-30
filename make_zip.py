@@ -30,6 +30,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for d, dirs, files in os.walk(path):
             dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
             for f in files:
+                if f.lower().endswith(".pptx") and ("template" in f.lower() or f.startswith("[")):
+                    continue                      # never ship slide templates
                 full = os.path.join(d, f)
                 z.write(full, f"{name}/" + os.path.relpath(full, ROOT).replace(os.sep, "/"))
                 n += 1

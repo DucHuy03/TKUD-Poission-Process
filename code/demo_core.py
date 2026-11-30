@@ -31,7 +31,7 @@ OUT = os.path.join(ROOT, "figures", "core")
 os.makedirs(OUT, exist_ok=True)
 plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": .3, "axes.spines.top": False,
                      "axes.spines.right": False, "font.size": 11})
-C_SIM, C_TH, C_ALT = "#1f6f8b", "#e4572e", "#99b898"
+C_SIM, C_TH, C_ALT = "#2F5597", "#C00000", "#9DB4DE"
 
 
 def save(fig, name):
@@ -110,7 +110,7 @@ def fig_bernoulli_limit():
     mu = 4.0
     k = np.arange(0, 15)
     fig, ax = plt.subplots(figsize=(8, 4))
-    for n, c in ((5, "#c9d6df"), (10, "#99b898"), (50, "#1f6f8b")):
+    for n, c in ((5, "#c9d6df"), (10, "#9DB4DE"), (50, "#2F5597")):
         p = mu / n
         b = [math.comb(n, j) * p ** j * (1 - p) ** (n - j) if j <= n else 0 for j in k]
         ax.plot(k, b, "o-", color=c, label=f"Binomial(n={n}, p=λt/n)")
@@ -149,7 +149,7 @@ def fig_compare_processes(rng):
                               arrowprops=dict(arrowstyle="->", lw=2))
             ax[1, 1].text(0.245 + i * 0.25, 0.58, "λ", ha="center", fontsize=13)
     ax[1, 1].set(xlim=(0, 1), ylim=(0.2, 0.8), title="Poisson as a Markov chain\n(pure birth, constant rate λ)")
-    for lam, c in ((1, "#c9d6df"), (10, "#99b898"), (1000, C_SIM)):
+    for lam, c in ((1, "#c9d6df"), (10, "#9DB4DE"), (1000, C_SIM)):
         s = pp.interarrival_method(lam, T, rng)
         g = np.linspace(0, T, 2000)
         ax[1, 2].plot(g, (pp.counting_process(s, g) - lam * g) / math.sqrt(lam), color=c, label=f"λ = {lam}")

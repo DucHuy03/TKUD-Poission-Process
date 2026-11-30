@@ -16,7 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 FIG = os.path.join(ROOT, "figures")
 
-C_SIM, C_TH, C_ALT, C_BAD = "#1f6f8b", "#e4572e", "#99b898", "#6a4c93"
+# palette matched to the HUST slide template: blue (simulation/data), red (theory), light blue, grey (raw/"bad")
+C_SIM, C_TH, C_ALT, C_BAD = "#2F5597", "#C00000", "#9DB4DE", "#7F7F7F"
 plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": .3, "axes.spines.top": False,
                      "axes.spines.right": False, "font.size": 11})
 
