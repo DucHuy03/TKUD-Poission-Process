@@ -8,10 +8,16 @@ Run once:  python code/fetch_data.py      (needs internet)
 """
 import io
 import os
+import sys
 import tarfile
 import urllib.request
 
 import pandas as pd
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")

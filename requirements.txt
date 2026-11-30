@@ -1,0 +1,7 @@
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+# only for code/tests (reference check) and slides/build_slides.py
+scipy>=1.10
+python-pptx>=0.6.21
+Pillow>=10.0
