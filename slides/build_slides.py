@@ -210,7 +210,8 @@ textbox(s, 0.9, 3.5, 11.5, 0.6, "Lý thuyết · Mô phỏng tự cài đặt b�
 for i, (b, lab) in enumerate((("α", "Hạt phóng xạ"), ("M7", "Động đất lớn"), ("SSH", "Tấn công mạng"))):
     badge(s, 0.9 + i * 3.1, 4.7, 0.8, b, CORAL if i == 2 else TEAL, 16)
     textbox(s, 1.8 + i * 3.1, 4.85, 2.2, 0.5, lab, 17, WHITE)
-textbox(s, 0.9, 6.3, 11.5, 0.5, "Thống kê ứng dụng — Bài tập lớn · 12/2026", 14, SAGE)
+textbox(s, 0.9, 5.85, 11.5, 0.5, "Nhóm 10", 20, WHITE, HEAD, bold=True)
+textbox(s, 0.9, 6.35, 11.5, 0.5, "Thống kê ứng dụng — Bài tập lớn · 12/2026", 14, SAGE)
 
 # 2 ------------------------------------------------------------- problem
 s = new_slide("Bài toán: đếm sự kiện ngẫu nhiên theo thời gian",
